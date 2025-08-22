@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>gPlay: Intelligent Sports Facility Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        main.flex-grow {
+            background-color: #F8F9FA;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-overlay {
+            transition: opacity 0.3s ease;
+        }
+        .modal-content {
+            transition: transform 0.3s ease;
+        }
+        .rating-star:hover svg,
+        .rating-star.selected svg {
+            color: #f59e0b; /* amber-500 */
+        }
+        .skill-rating-star:hover svg,
+        .skill-rating-star.selected svg {
+             color: #f59e0b; /* amber-500 */
+        }
+    </style>
+</head>
+<body class="bg-[#F8F9FA] text-[#212529]">
+
+    <!-- Login Page -->
+    <div id="login-page" class="min-h-screen flex items-center justify-center bg-[#E9ECEF]">
+        <div class="w-full max-w-md p-8 space-y-8 bg-white rounded-2xl shadow-lg">
+            <div class="text-center">
+                 <div class="flex items-center justify-center mb-4">
+                    <svg class="h-8 w-8 mr-2 text-yellow-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm10 0v1c0 1.3-.84 2.4-2 2.82V7h2z"/>
+                    </svg>
+                    <span class="text-3xl font-bold">
+                        <span class="text-blue-500">g</span><span class="text-red-500">P</span><span class="text-yellow-500">l</span><span class="text-blue-500">a</span><span class="text-green-500">y</span>
+                    </span>
+                </div>
+                <h2 class="text-xl text-[#343a40]">Welcome Back!</h2>
+                <p class="text-sm text-[#6c757d]">Sign in to manage your games.</p>
+            </div>
+            <form id="login-form" class="space-y-6">
+                <div>
+                    <label for="email" class="block text-sm font-medium text-[#343a40]">Email Address</label>
+                    <div class="mt-1">
+                        <input id="email" name="email" type="email" autocomplete="email" required value="rajvi@google.com"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-500 focus:outline-none focus:ring-green-500 focus:border-green-500">
+                    </div>
+                </div>
+                <div>
+                    <label for="password" class="block text-sm font-medium text-[#343a40]">Password</label>
+                    <div class="mt-1">
+                        <input id="password" name="password" type="password" autocomplete="current-password" required value="password"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-500 focus:outline-none focus:ring-green-500 focus:border-green-500">
+                    </div>
+                </div>
+                <div>
+                    <button type="submit"
+                            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#28A745] hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition">
+                        Sign In
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- App Container (Initially Hidden) -->
+    <div id="app-container" class="hidden min-h-screen flex flex-col">
+
+        <!-- Header -->
+        <header class="bg-white shadow-md sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center">
+                         <svg class="h-7 w-7 mr-2 text-yellow-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm10 0v1c0 1.3-.84 2.4-2 2.82V7h2z"/>
+                        </svg>
+                        <span class="text-2xl font-bold">
+                           <span class="text-blue-500">g</span><span class="text-red-500">P</span><span class="text-yellow-500">l</span><span class="text-blue-500">a</span><span class="text-green-500">y</span>
+                        </span>
+                    </div>
+                    <nav class="hidden md:flex items-center space-x-4">
+                        <a href="#home" class="nav-link text-[#343a40] hover:text-[#28A745] font-medium px-3 py-2 rounded-md transition">Home</a>
+                        <a href="#my-bookings" class="nav-link text-[#343a40] hover:text-[#28A745] font-medium px-3 py-2 rounded-md transition">My Bookings</a>
+                        <a href="#profile" class="nav-link text-[#343a40] hover:text-[#28A745] font-medium px-3 py-2 rounded-md transition">Profile</a>
+                        <a href="#feedback" class="nav-link text-[#343a40] hover:text-[#28A745] font-medium px-3 py-2 rounded-md transition">Feedback</a>
+                        <a href="#admin" class="nav-link text-[#343a40] hover:text-[#28A745] font-medium px-3 py-2 rounded-md transition">Admin</a>
+                    </nav>
+                    <div class="flex items-center">
+                         <div class="text-right mr-4">
+                            <div id="current-user-name" class="font-semibold text-sm"></div>
+                            <div id="current-user-email" class="text-xs text-[#6c757d]"></div>
+                        </div>
+                        <img id="user-avatar" class="h-10 w-10 rounded-full" src="https://placehold.co/100x100/E2E8F0/4A5568?text=RS" alt="User Avatar">
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-grow">
+            <div id="home" class="page max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in"></div>
+            <div id="my-bookings" class="page hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in"></div>
+            <div id="profile" class="page hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in"></div>
+            <div id="feedback" class="page hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in"></div>
+            <div id="admin" class="page hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in"></div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="bg-white">
+            <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8 text-center text-sm text-[#6c757d]">
+                &copy; 2025 gPlay | Internal Sports Facility Management
+            </div>
+        </footer>
+
+    </div>
+    
+    <!-- Modals -->
+    <!-- Gemini Slot Generator Modal -->
+    <div id="gemini-slot-modal" class="modal-overlay fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+        <div class="modal-content bg-white rounded-lg shadow-xl w-full max-w-lg p-6 transform scale-95">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">✨ Generate Slots with AI</h2>
+                <button id="close-slot-modal" class="text-gray-400 hover:text-[#343a40]">&times;</button>
+            </div>
+            <div>
+                <label for="slot-prompt" class="block text-sm font-medium text-[#343a40] mb-2">Describe the slots you want to create:</label>
+                <textarea id="slot-prompt" rows="3" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500" placeholder="e.g., 'Two badminton slots for next Friday evening at Onyx and one cricket slot for Sunday morning.'"></textarea>
+                <button id="generate-slots-btn" class="mt-4 w-full bg-[#28A745] text-white font-bold py-2 px-4 rounded-lg hover:bg-green-700 transition flex items-center justify-center">
+                    <span id="generate-slots-text">Generate</span>
+                    <svg id="generate-slots-loader" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                </button>
+            </div>
+            <div id="slot-results" class="mt-4"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-green-500 text-white py-2 px-4 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300">
+        <p id="toast-message"></p>
+    </div>
+
+
+    <script>
+        // --- DATA ---
+        const sampleData = [
+            // Finalized games (past)
+            { id: 1, sport: 'Badminton', location: 'Onyx', date: '2025-08-15', time: '5pm - 6pm', capacity: 7, status: 'finalized', interested: [], players: ['Aritra Datta', 'Subham Sinha', 'Varun Venkatesh', 'Kapil Bishnoi', 'Yashik Singla', 'Rohit Kundu', 'Aniket Agrawal'], waitlist: ['Utsav Saxena'], cutoff: '2025-08-14T17:00:00' },
+            { id: 2, sport: 'Badminton', location: 'Vinny\'s', date: '2025-08-15', time: '4pm - 5pm', capacity: 6, status: 'finalized', interested: [], players: ['Sakshi Dhamapurkar', 'Harshita Chundru', 'SP', 'Varun Venkatesh', 'Atish Kumar'], waitlist: [], cutoff: '2025-08-14T17:00:00' },
+            
+            // Open games (future) - for demonstration of new logic
+            { id: 3, sport: 'Badminton', location: 'Onyx', date: '2025-08-23', time: '5pm - 6pm', capacity: 8, status: 'open', interested: ['Abhishek Jindal', 'Ashwin Narayanan', 'Aniket Agrawal', 'Varun Venkatesh', 'Atish Kumar', 'Debjit Datta', 'Deepanshu Chaudhary', 'Naman Gupta', 'Devesh Agrawal', 'Rajvi Sampat'], players: [], waitlist: [], cutoff: '2025-08-22T17:00:00' }, // Cutoff has passed
+            { id: 8, sport: 'Badminton', location: 'Onyx', date: '2025-08-25', time: '5pm - 6pm', capacity: 12, status: 'open', interested: ['Paawan Mukker', 'Saksham Srivastava', 'Devesh Agrawal', 'Atish Kumar', 'Rituparno Biswas', 'Rajvi Sampat'], players: [], waitlist: [], cutoff: '2025-08-24T17:00:00' }, // Cutoff is in the future
+            
+            // More finalized games
+            { id: 4, sport: 'Football', location: 'Recharge Bay', date: '2025-08-16', time: '3pm - 4pm', capacity: 10, status: 'finalized', interested: [], players: ['Player 1', 'Player 2'], waitlist: [], cutoff: '2025-08-15T17:00:00' },
+            { id: 5, sport: 'Badminton', location: 'Vinny\'s', date: '2025-08-16', time: '5pm - 6pm', capacity: 6, status: 'finalized', interested: [], players: ['Srinjoy Ray', 'Sakshi Dhamapurkar', 'Abhishek Jindal', 'Atish Kumar', 'Nitish Kumar'], waitlist: [], cutoff: '2025-08-15T17:00:00' },
+            { id: 6, sport: 'Cricket', location: 'GTP Cricket Ground', date: '2025-08-17', time: '9am - 11am', capacity: 22, status: 'finalized', interested: [], players: ['Cricketer A', 'Cricketer B', 'Cricketer C'], waitlist: [], cutoff: '2025-08-16T17:00:00' },
+            { id: 7, sport: 'Badminton', location: 'Onyx', date: '2025-08-17', time: '4pm - 5pm', capacity: 6, status: 'finalized', interested: [], players: ['Shinjon Chatterjee', 'MV Shiva Prasad', 'Vedika Chandra', 'Aniket Agrawal', 'Bipin Mandal'], waitlist: [], cutoff: '2025-08-16T17:00:00' },
+        ];
+
+        let currentUser = {
+            name: 'Rajvi Sampat',
+            email: 'rajvi@google.com',
+            bookings: [3, 8], 
+            stats: {
+                gamesPlayed: 42,
+                noShowRate: '4.8%',
+                rating: 4.5,
+            },
+            selfRatedSkills: {
+                'Badminton': 4,
+                'Cricket': 3,
+                'Football': 2,
+            }
+        };
+        
+        let utilizationChartInstance = null;
+
+        // --- GEMINI API INTEGRATION ---
+        const API_KEY = "";
+        const API_URL_GEMINI = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${API_KEY}`;
+        
+        async function callGeminiAPI(payload, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(API_URL_GEMINI, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) {
+                        let errorDetails = `HTTP error! status: ${response.status}`;
+                        try {
+                            const errorBody = await response.json();
+                            errorDetails += ` - ${errorBody.error?.message || 'Unknown API Error'}`;
+                        } catch (e) {
+                            errorDetails += ` - ${response.statusText}`;
+                        }
+                        throw new Error(errorDetails);
+                    }
+                    const result = await response.json();
+                    const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error("Invalid response structure from API.");
+                    return text;
+                } catch (error) {
+                    console.error(`API call attempt ${i + 1} of ${retries} failed:`, error.message);
+                    if (i < retries - 1) {
+                        await new Promise(res => setTimeout(res, delay * Math.pow(2, i)));
+                    } else {
+                        throw new Error(`Failed to get a response from the AI after ${retries} attempts.`);
+                    }
+                }
+            }
+        }
+
+        // --- APP LOGIC ---
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('login-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                if (email && password) {
+                    document.getElementById('login-page').classList.add('hidden');
+                    document.getElementById('app-container').classList.remove('hidden');
+                    initializeApp();
+                } else {
+                    showToast("Please enter your credentials.");
+                }
+            });
+        });
+
+        function runAutomatedLottery() {
+            // In a real app, this would be the server's current time.
+            // For this prototype, we'll fix the time to ensure consistent demonstration.
+            const now = new Date('2025-08-22T18:00:00'); 
+            console.log(`Running automated lottery at simulated time: ${now.toLocaleString()}`);
+
+            sampleData.forEach(game => {
+                if (game.status === 'open' && new Date(game.cutoff) < now) {
+                    console.log(`Finalizing game #${game.id} (${game.sport} at ${game.location}) as its cutoff has passed.`);
+                    const shuffled = [...game.interested].sort(() => 0.5 - Math.random());
+                    game.players = shuffled.slice(0, game.capacity);
+                    game.waitlist = shuffled.slice(game.capacity);
+                    game.status = 'finalized';
+                }
+            });
+        }
+        
+        function initializeApp() {
+            runAutomatedLottery(); // Run lottery simulation on app start
+
+            const pages = document.querySelectorAll('.page');
+            const navLinks = document.querySelectorAll('.nav-link');
+            function showPage(hash) {
+                pages.forEach(page => page.classList.toggle('hidden', `#${page.id}` !== hash));
+                updateNavLinks(hash);
+            }
+            function updateNavLinks(activeHash) {
+                navLinks.forEach(link => {
+                    const isActive = link.getAttribute('href') === activeHash;
+                    link.classList.toggle('text-[#28A745]', isActive);
+                    link.classList.toggle('bg-green-50', isActive);
+                    link.classList.toggle('text-[#343a40]', !isActive);
+                });
+            }
+            function handleNavigation() {
+                const hash = window.location.hash || '#home';
+                showPage(hash);
+                renderContent(hash);
+            }
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const hash = e.target.getAttribute('href');
+                    history.pushState(null, '', hash);
+                    handleNavigation();
+                });
+            });
+            window.addEventListener('popstate', handleNavigation);
+            document.getElementById('current-user-name').textContent = currentUser.name;
+            document.getElementById('current-user-email').textContent = currentUser.email;
+            handleNavigation();
+            document.getElementById('close-slot-modal').addEventListener('click', () => toggleModal('gemini-slot-modal', false));
+            document.getElementById('generate-slots-btn').addEventListener('click', handleGenerateSlots);
+        }
+        
+        function toggleModal(modalId, show) {
+            const modal = document.getElementById(modalId);
+            const modalContent = modal.querySelector('.modal-content');
+            if (show) {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modalContent.classList.remove('scale-95');
+                    modal.classList.remove('opacity-0');
+                }, 10);
+            } else {
+                modalContent.classList.add('scale-95');
+                modal.classList.add('opacity-0');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            }
+        }
+
+        function renderContent(hash) {
+            switch(hash) {
+                case '#home': renderHomePage(); break;
+                case '#my-bookings': renderMyBookingsPage(); break;
+                case '#profile': renderProfilePage(); break;
+                case '#feedback': renderFeedbackPage(); break;
+                case '#admin': renderAdminPage(); break;
+            }
+        }
+        
+        // --- PAGE RENDERING ---
+        function renderHomePage() {
+            const container = document.getElementById('home');
+            const sports = [...new Set(sampleData.map(d => d.sport))];
+            container.innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-bold text-[#212529]">Available Games</h1>
+                    <div class="relative"><input type="text" placeholder="Search by location..." class="pl-10 pr-4 py-2 border rounded-full w-64 focus:outline-none focus:ring-2 focus:ring-green-500"><svg class="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></div>
+                </div>
+                <div class="mb-6 border-b border-gray-200"><nav id="sport-tabs" class="-mb-px flex space-x-8" aria-label="Tabs">${sports.map((sport, index) => `<button class="sport-tab ${index === 0 ? 'border-[#28A745] text-[#28A745]' : 'border-transparent text-[#6c757d] hover:text-[#343a40] hover:border-gray-300'} whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" data-sport="${sport}">${sport}</button>`).join('')}</nav></div>
+                <div id="games-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>`;
+            container.querySelectorAll('.sport-tab').forEach(tab => tab.addEventListener('click', handleTabClick));
+            renderGameCards(sports[0]);
+        }
+        
+        function handleTabClick(event) {
+            const selectedSport = event.target.dataset.sport;
+            document.querySelectorAll('.sport-tab').forEach(t => {
+                t.classList.remove('border-[#28A745]', 'text-[#28A745]');
+                t.classList.add('border-transparent', 'text-[#6c757d]', 'hover:text-[#343a40]', 'hover:border-gray-300');
+            });
+            event.target.classList.add('border-[#28A745]', 'text-[#28A745]');
+            event.target.classList.remove('border-transparent', 'text-[#6c757d]');
+            renderGameCards(selectedSport);
+        }
+
+        function renderGameCards(sport) {
+            const grid = document.getElementById('games-grid');
+            const filteredData = sampleData.filter(d => d.sport === sport);
+            if (filteredData.length === 0) {
+                grid.innerHTML = `<p class="text-[#6c757d] col-span-full">No available games for ${sport}.</p>`;
+                return;
+            }
+            grid.innerHTML = filteredData.map(game => createGameCard(game)).join('');
+            grid.querySelectorAll('.join-btn').forEach(btn => btn.addEventListener('click', handleJoinClick));
+        }
+
+        function createGameCard(game) {
+            const isInterested = game.interested.includes(currentUser.name);
+            const isConfirmed = game.players.includes(currentUser.name);
+            const isWaitlisted = game.waitlist.includes(currentUser.name);
+
+            let btnText, btnClass, btnDisabled = '', cardStatusText, cardStatusClass, progressText, progressValue;
+            
+            if (game.status === 'open') {
+                cardStatusText = 'Open for sign-ups';
+                cardStatusClass = 'bg-blue-100 text-blue-800';
+                progressText = 'Interested';
+                progressValue = game.interested.length;
+                btnText = isInterested ? "You're in the pool" : "I'm In!";
+                btnClass = isInterested ? 'bg-yellow-500 hover:bg-yellow-600' : 'bg-[#28A745] hover:bg-green-700';
+            } else { // finalized
+                const isFull = game.players.length >= game.capacity;
+                cardStatusText = isFull ? 'Full' : 'Available';
+                cardStatusClass = isFull ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800';
+                progressText = 'Players';
+                progressValue = game.players.length;
+                if (isConfirmed) {
+                    btnText = 'Joined';
+                    btnClass = 'bg-green-500 cursor-not-allowed';
+                    btnDisabled = 'disabled';
+                } else if (isWaitlisted) {
+                    btnText = 'Waitlisted';
+                    btnClass = 'bg-yellow-500 cursor-not-allowed';
+                    btnDisabled = 'disabled';
+                } else {
+                    btnText = 'Closed';
+                    btnClass = 'bg-gray-400 cursor-not-allowed';
+                    btnDisabled = 'disabled';
+                }
+            }
+            const percentage = Math.min(100, (progressValue / game.capacity) * 100);
+
+            return `
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden transition hover:shadow-xl hover:-translate-y-1">
+                    <div class="p-6">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="text-sm font-semibold text-[#28A745]">${game.sport.toUpperCase()}</p>
+                                <p class="font-bold text-xl text-[#212529]">${game.location}</p>
+                            </div>
+                             <div class="text-xs font-semibold px-2 py-1 rounded-full ${cardStatusClass}">${cardStatusText}</div>
+                        </div>
+                        <div class="mt-4 text-sm text-[#343a40] space-y-2">
+                            <div class="flex items-center"><svg class="h-4 w-4 mr-2 text-gray-400" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>${new Date(game.date).toDateString()}</div>
+                            <div class="flex items-center"><svg class="h-4 w-4 mr-2 text-gray-400" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>${game.time}</div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="flex justify-between items-center text-sm mb-1">
+                                <span class="font-medium text-[#343a40]">${progressText}</span>
+                                <span class="text-[#6c757d]">${progressValue} ${game.status === 'finalized' ? `/ ${game.capacity}`: ''}</span>
+                            </div>
+                            ${game.status === 'finalized' ? `<div class="w-full bg-gray-200 rounded-full h-2.5"><div class="bg-[#28A745] h-2.5 rounded-full" style="width: ${percentage}%"></div></div>` : ''}
+                        </div>
+                        <div class="mt-6 flex justify-between items-center">
+                             <div class="flex -space-x-2 overflow-hidden">
+                                ${game.players.slice(0, 5).map(p => `<img class="inline-block h-8 w-8 rounded-full ring-2 ring-white" src="https://placehold.co/100x100/E2E8F0/4A5568?text=${p.charAt(0)}" alt="${p}">`).join('')}
+                            </div>
+                            <button data-game-id="${game.id}" class="join-btn text-white font-bold py-2 px-4 rounded-lg transition ${btnClass}" ${btnDisabled}>
+                                ${btnText}
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function renderMyBookingsPage() {
+            const container = document.getElementById('my-bookings');
+            const myGames = sampleData.filter(game => 
+                game.interested.includes(currentUser.name) || 
+                game.players.includes(currentUser.name) || 
+                game.waitlist.includes(currentUser.name)
+            );
+            const today = new Date('2025-08-22T00:00:00');
+
+            let content = `<h1 class="text-3xl font-bold text-[#212529] mb-6">My Bookings</h1>`;
+            if (myGames.length === 0) {
+                content += `<div class="bg-white p-8 rounded-lg shadow text-center text-[#6c757d]">You have no upcoming bookings.</div>`;
+            } else {
+                const upcoming = myGames.filter(g => new Date(g.date) >= today);
+                const past = myGames.filter(g => new Date(g.date) < today);
+                if (upcoming.length > 0) {
+                    content += `<h2 class="text-xl font-semibold text-[#212529] mb-4">Upcoming</h2><div class="space-y-4">${upcoming.map(game => createBookingCard(game)).join('')}</div>`;
+                }
+                if (past.length > 0) {
+                    content += `<h2 class="text-xl font-semibold text-[#212529] mt-8 mb-4">Past Games</h2><div class="space-y-4">${past.map(game => createBookingCard(game, true)).join('')}</div>`;
+                }
+            }
+            container.innerHTML = content;
+            container.querySelectorAll('.cancel-btn').forEach(btn => btn.addEventListener('click', handleCancelClick));
+        }
+        
+        function createBookingCard(game, isPast = false) {
+            let gameStatus, statusColor, actionButton = '';
+            
+            if (game.status === 'open') {
+                gameStatus = 'In Pool';
+                statusColor = 'bg-blue-100 text-blue-800';
+                actionButton = `<button data-game-id="${game.id}" class="cancel-btn text-sm bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-4 rounded-lg transition">Withdraw</button>`;
+            } else { // finalized
+                if (game.players.includes(currentUser.name)) {
+                    gameStatus = 'Confirmed';
+                    statusColor = 'bg-green-100 text-green-800';
+                    actionButton = `<button data-game-id="${game.id}" class="cancel-btn text-sm bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition">Cancel Booking</button>`;
+                } else if (game.waitlist.includes(currentUser.name)) {
+                    gameStatus = 'Waitlisted';
+                    statusColor = 'bg-yellow-100 text-yellow-800';
+                    actionButton = `<button data-game-id="${game.id}" class="cancel-btn text-sm bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-2 px-4 rounded-lg transition">Leave Waitlist</button>`;
+                } else {
+                    // User was interested but didn't get selected
+                    gameStatus = 'Not Selected';
+                    statusColor = 'bg-gray-100 text-gray-800';
+                    actionButton = ''; // No action if not selected
+                }
+            }
+
+            return `
+                <div class="bg-white rounded-lg shadow-md p-4 flex items-center justify-between">
+                   <div>
+                     <p class="font-bold text-lg">${game.sport} at ${game.location}</p>
+                     <p class="text-sm text-[#343a40]">${new Date(game.date).toDateString()} at ${game.time}</p>
+                   </div>
+                   <div class="flex items-center space-x-4">
+                       <span class="text-sm font-semibold px-3 py-1 rounded-full ${statusColor}">${gameStatus}</span>
+                       ${isPast ? '' : actionButton}
+                   </div>
+                </div>`;
+        }
+
+        function renderProfilePage() {
+            const container = document.getElementById('profile');
+            const sports = [...new Set(sampleData.map(d => d.sport))];
+            container.innerHTML = `
+                <h1 class="text-3xl font-bold text-[#212529] mb-8">My Player Card</h1>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="lg:col-span-1 space-y-8">
+                        <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                            <img class="h-24 w-24 rounded-full mx-auto mb-4" src="https://placehold.co/100x100/E2E8F0/4A5568?text=RS" alt="User Avatar">
+                            <h2 class="text-2xl font-bold">${currentUser.name}</h2>
+                            <p class="text-[#343a40]">${currentUser.email}</p>
+                        </div>
+                        <div class="bg-white rounded-lg shadow-md p-6">
+                            <h3 class="text-xl font-semibold mb-4 text-center">Player Statistics</h3>
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg"><span class="font-medium text-[#343a40]">Games Played</span><span class="font-bold text-lg text-[#28A745]">${currentUser.stats.gamesPlayed}</span></div>
+                                <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg"><span class="font-medium text-[#343a40]">No-Show Rate</span><span class="font-bold text-lg text-red-500">${currentUser.stats.noShowRate}</span></div>
+                                <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg"><span class="font-medium text-[#343a40]">Overall Rating</span><span class="font-bold text-lg text-yellow-500 flex items-center">${currentUser.stats.rating}<svg class="h-5 w-5 ml-1 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg></span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 bg-white rounded-lg shadow-md p-6">
+                        <h3 class="text-xl font-semibold mb-6">Self-Rated Skills</h3>
+                        <div id="skill-ratings-container" class="space-y-5">
+                            ${sports.map(sport => `<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between"><span class="font-medium text-[#343a40] mb-2 sm:mb-0">${sport}</span><div class="flex items-center text-gray-300 skill-rating-stars" data-sport="${sport}" data-rating="${currentUser.selfRatedSkills[sport] || 0}">${[1,2,3,4,5].map(i => `<button type="button" class="skill-rating-star" data-value="${i}"><svg class="h-7 w-7" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg></button>`).join('')}</div></div>`).join('')}
+                        </div>
+                        <div class="mt-8 text-right"><button id="save-skills-btn" class="w-full sm:w-auto bg-[#28A745] text-white font-bold py-2 px-6 rounded-lg hover:bg-green-700 transition">Save Ratings</button></div>
+                    </div>
+                </div>`;
+            initializeSkillRatings();
+        }
+
+        function initializeSkillRatings() {
+            const skillContainers = document.querySelectorAll('.skill-rating-stars');
+            skillContainers.forEach(container => {
+                const initialRating = container.dataset.rating;
+                container.querySelectorAll('.skill-rating-star').forEach(s => s.classList.toggle('selected', s.dataset.value <= initialRating));
+            });
+            document.querySelectorAll('.skill-rating-star').forEach(star => {
+                star.addEventListener('click', () => {
+                    const value = star.dataset.value;
+                    const container = star.parentElement;
+                    container.dataset.rating = value;
+                    container.querySelectorAll('.skill-rating-star').forEach(s => s.classList.toggle('selected', s.dataset.value <= value));
+                });
+            });
+            document.getElementById('save-skills-btn').addEventListener('click', () => {
+                skillContainers.forEach(container => {
+                    currentUser.selfRatedSkills[container.dataset.sport] = parseInt(container.dataset.rating, 10);
+                });
+                showToast('Your skill ratings have been updated!');
+            });
+        }
+
+        function renderFeedbackPage() {
+            const container = document.getElementById('feedback');
+            const locations = [...new Set(sampleData.map(d => d.location))];
+            container.innerHTML = `
+                <h1 class="text-3xl font-bold text-[#212529] mb-6">Facility Feedback</h1>
+                <div class="bg-white rounded-lg shadow-md p-8 max-w-2xl mx-auto">
+                    <form id="feedback-form">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div><label for="feedback-name" class="block text-sm font-medium text-[#343a40]">Name</label><input type="text" id="feedback-name" value="${currentUser.name}" readonly class="mt-1 w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-md shadow-sm"></div>
+                            <div><label for="feedback-email" class="block text-sm font-medium text-[#343a40]">Email</label><input type="email" id="feedback-email" value="${currentUser.email}" readonly class="mt-1 w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-md shadow-sm"></div>
+                        </div>
+                        <div class="mt-6"><label for="facility-location" class="block text-sm font-medium text-[#343a40]">Facility Location</label><select id="facility-location" required class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md"><option value="" disabled selected>Select a location</option>${locations.map(loc => `<option value="${loc}">${loc}</option>`).join('')}</select></div>
+                        <div class="mt-6"><label class="block text-sm font-medium text-[#343a40]">Overall Rating</label><div id="facility-rating" class="flex items-center mt-2 text-gray-300">${[1,2,3,4,5].map(i => `<button type="button" class="rating-star" data-value="${i}"><svg class="h-8 w-8" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg></button>`).join('')}</div><input type="hidden" id="rating-value" name="rating" value="0"></div>
+                        <div class="mt-6"><label for="feedback-comments" class="block text-sm font-medium text-[#343a40]">Comments</label><textarea id="feedback-comments" rows="4" required class="mt-1 w-full p-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-green-500 focus:border-green-500" placeholder="Tell us about your experience..."></textarea></div>
+                        <div class="mt-6 text-right"><button type="submit" class="w-full sm:w-auto bg-[#28A745] text-white font-bold py-2 px-6 rounded-lg hover:bg-green-700 transition">Submit Feedback</button></div>
+                    </form>
+                </div>`;
+            const stars = container.querySelectorAll('.rating-star');
+            const ratingValueInput = container.querySelector('#rating-value');
+            stars.forEach(star => {
+                star.addEventListener('click', () => {
+                    ratingValueInput.value = star.dataset.value;
+                    stars.forEach(s => s.classList.toggle('selected', s.dataset.value <= ratingValueInput.value));
+                });
+            });
+            container.querySelector('#feedback-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                showToast('Thank you for your feedback!');
+                e.target.reset();
+                stars.forEach(s => s.classList.remove('selected'));
+                ratingValueInput.value = '0';
+            });
+        }
+
+        function renderAdminPage() {
+            const container = document.getElementById('admin');
+            container.innerHTML = `
+                <h1 class="text-3xl font-bold text-[#212529] mb-6">Admin Dashboard</h1>
+                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-lg shadow-md"><h3 class="font-semibold text-[#343a40]">Overall Facility Utilization</h3><p class="text-3xl font-bold text-[#28A745] mt-2">82%</p></div>
+                    <div class="bg-white p-6 rounded-lg shadow-md"><h3 class="font-semibold text-[#343a40]">Peak Hours</h3><p class="text-3xl font-bold text-[#28A745] mt-2">5pm - 7pm</p></div>
+                    <div class="bg-white p-6 rounded-lg shadow-md"><h3 class="font-semibold text-[#343a40]">Most Popular Sport</h3><p class="text-3xl font-bold text-[#28A745] mt-2">Badminton</p></div>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md mb-8"><h3 class="text-xl font-semibold mb-4">Weekly Utilization</h3><canvas id="utilizationChart"></canvas></div>
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold text-[#212529]">Manage Slots</h2>
+                    <button id="open-create-slot-modal" class="bg-[#28A745] text-white font-bold py-2 px-4 rounded-lg hover:bg-green-700 transition">✨ Generate Slots with AI</button>
+                </div>
+                <div class="bg-white rounded-lg shadow-md overflow-hidden">
+                    <table class="min-w-full"><thead class="bg-gray-50"><tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-[#6c757d] uppercase tracking-wider">Sport</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-[#6c757d] uppercase tracking-wider">Location</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-[#6c757d] uppercase tracking-wider">Date & Time</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-[#6c757d] uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-[#6c757d] uppercase tracking-wider">Roster</th>
+                    </tr></thead>
+                    <tbody id="admin-slots-table" class="bg-white divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>`;
+            renderAdminTable();
+            document.getElementById('open-create-slot-modal').addEventListener('click', () => {
+                document.getElementById('slot-results').innerHTML = '';
+                document.getElementById('slot-prompt').value = '';
+                toggleModal('gemini-slot-modal', true)
+            });
+            if (utilizationChartInstance) utilizationChartInstance.destroy();
+            const ctx = document.getElementById('utilizationChart').getContext('2d');
+            utilizationChartInstance = new Chart(ctx, { type: 'line', data: { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], datasets: [{ label: 'Slot Utilization %', data: [65, 78, 82, 81, 88, 50, 45], borderColor: 'rgb(40, 167, 69)', backgroundColor: 'rgba(40, 167, 69, 0.1)', tension: 0.4, fill: true }] }, options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } } });
+        }
+
+        function renderAdminTable() {
+            const tableBody = document.getElementById('admin-slots-table');
+            tableBody.innerHTML = sampleData.map(game => {
+                const statusClass = game.status === 'open' ? 'text-blue-600' : 'text-green-600';
+                const rosterText = game.status === 'open' ? `${game.interested.length} Interested` : `${game.players.length}/${game.capacity} Players, ${game.waitlist.length} Waitlisted`;
+                return `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-[#212529]">${game.sport}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-[#6c757d]">${game.location}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-[#6c757d]">${game.date} @ ${game.time}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold capitalize ${statusClass}">${game.status}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-[#6c757d]">${rosterText}</td>
+                    </tr>`;
+            }).join('');
+        }
+        
+        // --- EVENT HANDLERS & HELPERS ---
+        function handleJoinClick(event) {
+            const gameId = parseInt(event.target.dataset.gameId);
+            const game = sampleData.find(g => g.id === gameId);
+            if (!game || game.status !== 'open') return;
+
+            const userIndex = game.interested.indexOf(currentUser.name);
+            if (userIndex > -1) {
+                game.interested.splice(userIndex, 1);
+                currentUser.bookings = currentUser.bookings.filter(id => id !== gameId);
+                showToast(`You have withdrawn from ${game.sport}.`);
+            } else {
+                game.interested.push(currentUser.name);
+                currentUser.bookings.push(gameId);
+                showToast(`You're in the pool for ${game.sport}!`);
+            }
+            renderGameCards(game.sport);
+        }
+
+        function handleCancelClick(event) {
+            const gameId = parseInt(event.target.dataset.gameId);
+            const game = sampleData.find(g => g.id === gameId);
+            if (!game) return;
+
+            if(game.status === 'open') {
+                const interestedIndex = game.interested.indexOf(currentUser.name);
+                if (interestedIndex > -1) game.interested.splice(interestedIndex, 1);
+                 showToast(`Withdrew from ${game.sport}.`);
+            } else { 
+                let wasPlayer = false;
+                let playerIndex = game.players.indexOf(currentUser.name);
+                if (playerIndex > -1) {
+                    game.players.splice(playerIndex, 1);
+                    wasPlayer = true;
+                } else {
+                    let waitlistIndex = game.waitlist.indexOf(currentUser.name);
+                    if (waitlistIndex > -1) game.waitlist.splice(waitlistIndex, 1);
+                }
+                if (wasPlayer && game.waitlist.length > 0) {
+                    const nextPlayer = game.waitlist.shift();
+                    game.players.push(nextPlayer);
+                    showToast(`Cancellation successful. ${nextPlayer} from the waitlist has been added.`);
+                } else {
+                    showToast(`Your booking for ${game.sport} has been cancelled.`);
+                }
+            }
+            
+            currentUser.bookings = currentUser.bookings.filter(id => id !== gameId);
+            renderMyBookingsPage();
+        }
+        
+        async function handleGenerateSlots() {
+            const prompt = document.getElementById('slot-prompt').value;
+            if (!prompt) {
+                showToast("Please enter a description for the slots.");
+                return;
+            }
+            
+            const resultsContainer = document.getElementById('slot-results');
+            const loader = document.getElementById('generate-slots-loader');
+            const btnText = document.getElementById('generate-slots-text');
+            
+            loader.classList.remove('hidden');
+            btnText.textContent = 'Generating...';
+            resultsContainer.innerHTML = '';
+
+            const systemPrompt = `You are a sports facility management assistant. Your task is to interpret a natural language request and convert it into a structured JSON array of new game slots.
+- The current date is August 22, 2025. All generated dates must be in the future in YYYY-MM-DD format.
+- Infer sport, location, date, time, and capacity. Default capacity is 6 for Badminton, 10 for Football, 22 for Cricket.
+- Locations are 'Onyx', 'Vinny\'s', 'Recharge Bay', 'GTP Cricket Ground'.
+- The output MUST be only a valid JSON array of objects.`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                  responseMimeType: "application/json",
+                  responseSchema: { type: "ARRAY", items: { type: "OBJECT", properties: { "sport": { "type": "STRING" }, "location": { "type": "STRING" }, "date": { "type": "STRING" }, "time": { "type": "STRING" }, "capacity": { "type": "NUMBER" } }, required: ["sport", "location", "date", "time", "capacity"] } }
+                }
+            };
+
+            try {
+                const resultText = await callGeminiAPI(payload);
+                const generatedSlots = JSON.parse(resultText);
+                
+                if (!Array.isArray(generatedSlots) || generatedSlots.length === 0) {
+                     resultsContainer.innerHTML = `<p class="text-yellow-600">The AI couldn't generate any slots. Please be more specific.</p>`;
+                     return;
+                }
+                
+                resultsContainer.innerHTML = `
+                    <h4 class="font-semibold mt-4 mb-2">Generated Slots (Preview):</h4>
+                    <div class="space-y-2 max-h-60 overflow-y-auto p-2 border rounded-md bg-gray-50">
+                        ${generatedSlots.map(slot => `<div class="p-2 border-b"><p class="font-bold">${slot.sport} at ${slot.location}</p><p class="text-sm text-[#343a40]">${slot.date} @ ${slot.time} (Capacity: ${slot.capacity})</p></div>`).join('')}
+                    </div>
+                    <button id="add-slots-btn" class="mt-4 w-full bg-green-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-green-700 transition">Add to Schedule</button>`;
+                
+                document.getElementById('add-slots-btn').addEventListener('click', () => {
+                    let nextId = Math.max(...sampleData.map(d => d.id)) + 1;
+                    generatedSlots.forEach(slot => {
+                        sampleData.push({ ...slot, id: nextId++, status: 'open', interested: [], players: [], waitlist: [] });
+                    });
+                    toggleModal('gemini-slot-modal', false);
+                    showToast(`${generatedSlots.length} new slots added!`);
+                    renderAdminPage();
+                });
+
+            } catch(error) {
+                console.error("Error generating slots:", error);
+                const resultsContainerEl = document.getElementById('slot-results');
+                if(resultsContainerEl) {
+                    resultsContainerEl.innerHTML = `<p class="text-red-500">${error.message}</p>`;
+                } else {
+                    showToast(`Error: ${error.message}`);
+                }
+            } finally {
+                loader.classList.add('hidden');
+                btnText.textContent = 'Generate';
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            toastMessage.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+    </script>
+
+</body>
+</html>
+```
+
